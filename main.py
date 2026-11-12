@@ -51,3 +51,141 @@ def mostrar_tabla(df):
     if len(df) > MAX_FILAS_MOSTRADAS:
         print(f"(se muestran las primeras {MAX_FILAS_MOSTRADAS} filas)")
  
+# ---------------------------------------------------------------------------
+# Opciones del menú (versión básica)
+# ---------------------------------------------------------------------------
+def opcion_cargar(estado):
+    """Opción 1: carga el CSV y muestra filas y columnas."""
+    nombre = input(
+        f"Archivo CSV dentro de {CARPETA_DATOS}/ "
+        f"(Enter para {ARCHIVO_POR_DEFECTO}): "
+    ).strip()
+    nombre = nombre or ARCHIVO_POR_DEFECTO
+ 
+    df = analisis.cargar_dataset(os.path.join(CARPETA_DATOS, nombre))
+    estado["df"] = df
+    estado["resumen"] = resumen.crear_resumen(nombre, df)
+    print(f"Dataset cargado: {len(df)} filas y {len(df.columns)} columnas.")
+ 
+ 
+def opcion_info(estado):
+    """Opción 2: primeras filas, tipos de columnas y valores vacíos."""
+    df = estado["df"]
+    print("\nPrimeras filas:")
+    print(df.head().to_string())
+    print("\nColumnas, tipos y valores vacíos:")
+    print(analisis.resumen_columnas(df).to_string())
+ 
+ 
+def opcion_estadisticas(estado):
+    """Opción 3: estadísticas de una columna numérica."""
+    df = estado["df"]
+    columna = pedir_columna(
+        "Columna numérica: ", analisis.columnas_numericas(df)
+    )
+    estadisticas = analisis.calcular_estadisticas(df, columna)
+    resumen.agregar_estadisticas(estado["resumen"], columna, estadisticas)
+ 
+    print(f"\nEstadísticas de '{columna}':")
+    for nombre, valor in estadisticas.items():
+        print(f"  {nombre}: {valor}")
+ 
+ 
+def opcion_filtrar(estado):
+    """Opción 4: filtra por una columna de categorías y un valor."""
+    df = estado["df"]
+    columna = pedir_columna(
+        "Columna de categorías: ", analisis.columnas_categoricas(df)
+    )
+    valor = input("Valor a buscar: ")
+    resultado = analisis.filtrar(df, columna, valor)
+ 
+    print(f"\nFilas que coinciden: {len(resultado)}")
+    if resultado.empty:
+        return
+    mostrar_tabla(resultado)
+    ofrecer_exportar(resultado, columna, valor)
+ 
+ 
+def opcion_graficos(estado):
+    """Opción 5: genera un gráfico y lo guarda como PNG."""
+    df = estado["df"]
+    print("\nTipos de gráfico:")
+    for clave, (descripcion, _, _) in TIPOS_GRAFICO.items():
+        print(f"  {clave}. {descripcion}")
+    tipo = input("Elegí el tipo de gráfico: ").strip()
+ 
+    if tipo not in TIPOS_GRAFICO:
+        raise ValueError(f"Tipo de gráfico inválido: {tipo}")
+    _, funcion, usa_numerica = TIPOS_GRAFICO[tipo]
+ 
+    if usa_numerica:
+        disponibles = analisis.columnas_numericas(df)
+    else:
+        disponibles = analisis.columnas_categoricas(df)
+    columna = pedir_columna("Columna: ", disponibles)
+ 
+    ruta = funcion(df, columna)
+    resumen.agregar_grafico(estado["resumen"], ruta)
+    print(f"Gráfico guardado en {ruta}")
+ 
+ 
+def opcion_salir(estado):
+    """Opción 6: guarda resumen.json y finaliza."""
+    try:
+        resumen.guardar_resumen(estado["resumen"], ARCHIVO_RESUMEN)
+        print(f"Resumen guardado en {ARCHIVO_RESUMEN}.")
+    except OSError as error:
+        print(f"No se pudo guardar el resumen: {error}")
+        logging.error("No se pudo guardar el resumen: %s", error)
+    print("¡Hasta pronto!")
+ 
+ 
+# -------------------------------------------------------------------------------------
+# Mejoras opcionales
+#-------------------------------------------------------------------------------------
+
+"""Elimina filas vacias y duplicadas (solo en memoria)."""
+
+def opcion_limpiar(estado):
+  
+  limpio, vacías, duplicadas = analisis.limpiar_dataset (estado["df"])
+  
+  estado["df"] = limpio
+  
+  resumen.actualizar_filas(estado["resumen"],limpio)
+  
+  print(f"Filas vacías eliminadas: {vacias}")
+  print(f"Filas duplicadas eliminadas:{duplicadas}")
+  print(f"El dataset ahora tiene {len(limpio)} filas.")
+
+"""Top 10 de  una columna )valores mas altos o mas frecuentes)."""
+
+def opcion_top(estado):
+
+  df = estado["df"]
+  columna = pedir_columna("Columna: ",
+  list(df.columns))
+
+"""Ofrece guardar el resultado de un filtro en un nuevo CSV."""
+
+def ofrecer_exportar(resultado, columna, valor):
+  respuesta = input ("¿Guardar el resultado en un CSV? (s/n): ")
+  if respuesta.strip().lower() ! = "s":
+    return
+    nombre = (
+
+f"Filtrado_{analisis.nombre_seguro(columna)}_"
+      f"{analisis.nombre_seguro(valor)}.csv"
+    )
+    ruta = os.path.join(CARPETA_EXPORTADOS, nombre)
+    analisis.exportar_csv(resultado, ruta)
+    print(f"Resultado guardado en {ruta}")
+
+# ---------------------------------------------------------------------------
+# Menú principal
+# ---------------------------------------------------------------------------
+
+
+
+  
