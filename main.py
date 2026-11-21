@@ -182,10 +182,91 @@ f"Filtrado_{analisis.nombre_seguro(columna)}_"
     analisis.exportar_csv(resultado, ruta)
     print(f"Resultado guardado en {ruta}")
 
+def opcion_agrupar(estado):
+    """Mejora: promedio o suma de una columna numérica por categoría."""
+    df = estado["df"]
+    categoria = pedir_columna(
+        "Columna de categorías: ", analisis.columnas_categoricas(df)
+    )
+    numerica = pedir_columna(
+        "Columna numérica: ", analisis.columnas_numericas(df)
+    )
+    operacion = input("Operación (promedio/suma): ").strip().lower()
+
+    resultado = analisis.agrupar(df, categoria, numerica, operacion)
+    print(f"\n{operacion.capitalize()} de '{numerica}' por '{categoria}':")
+    mostrar_tabla(resultado)    
+
 # ---------------------------------------------------------------------------
 # Menú principal
 # ---------------------------------------------------------------------------
 
+# Texto del menú, función, ¿necesita el dataset cargado?
+
+ACCIONES = {
+    "1": ("Cargar dataset", opcion_cargar, False)
+    "2". ("Ver información general", opcion_info, True),
+    "3": (Estadísticas de una columna",
+opcion_estadisticas, True),
+    "4": ("Filtrar datos", opcion_filtrar, True),
+    "5": ("Generar gráficos", opcion_graficos, True),
+    "6": ("Salir", opcion_salir, False),
+    "7": ("Top 10 de una columna", opcion_top, Ture),
+    "8": ("Agrupar (promedio o suma por categoría)",
+opcion_agrupar, True),
+    "9": ("Limpiar datos (vacíos y duplicados)",
+opcion_limpiar, True),
+}
 
 
+def mostrar_menu():
+    
+    """Muestra el menú, con las opciones"""
+
+    print("\n=== ANALIZADOR DE DATOS ===") 
+    for clave, (texto, _, _) in ACCIONES.items():
+        if clave == "7":
+            print("--- Mejoras opcionales ---")
+        print(f"{clave}. {texto}")
+
+def ejecutar_opcion(opcion, estado):
+
+    """Ejecuta una opción del menu manejando los errores esperados"""
+
+    _, accion, requiere_dataset =ACCIONES [opcion]
+    try:
+        if requiere_dataset and estado["df"] is None:
+            raise ValueError("Primero cargá el dataset (opción 1)")
+        accion (estado)
+    except (ValueError, OSError) as error:
+        print (f"Error: {error}")
+        logging.error ("%s", error)
+    except Exception as error: #Red de seguridad: el menú no se cierra.
+        print (f"Ocurrió un error inesperado: {error}")    
+        logging.error ("Error inesperado: %s",error)
   
+def main ():
+    """muestra el menú en bucle hasta que el usuario elige la opción salir"""
+
+    configurar_logs()
+    estado = {"df": None, "resumen": resumen.resumen_vacio()}
+
+    while True:
+        mostrar_menu()
+        opcion = input("Elegí una opción: ").strip()
+
+        if opcion == OPCION_SALIR:
+            opcion_salir(estado)
+            break
+        if opcion not in ACCIONES:
+            print("Opción inválida. Elegí un número del menú.")
+            logging.error("Opcion de menu invalida: %s", opcion)
+            continue
+        ejecutar_opcion(opcion, estado)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print("\nPrograma interrumpido.")
