@@ -1,6 +1,7 @@
-### Analizador de datos por consola.
-Este modulo contiene el menú y la interacción con el usuario; el trabajo se realiza de fondo en los modulos analisis.py, graficos.py y resumen.py
-###
+# Analizador de datos por consola.
+""" Este modulo contiene el menú y la interacción con el usuario;
+el trabajo se realiza de fondo en los modulos analisis.py, graficos.py y resumen.py"""
+
 
 import logging 
 import os
