@@ -1,4 +1,4 @@
-# Funciones para armar y guardar el resumen de resultados (resumen.json).
+#Funciones para armar y guardar el resumen de resultados (resumen.json).
 
 """El resumen es un diccionario que se va completando mientras el usuario
 usa el programa y se escribe en un archivo JSON al salir."""
