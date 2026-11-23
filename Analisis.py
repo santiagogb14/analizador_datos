@@ -30,29 +30,31 @@ def _leer_csv (ruta, codificación):
     except (pd.errors.ParserError, pd.errors.EmptyDataError, csv.Error):
         raise ValueError ("El archivo esta vacío o es invalido")
 
-    def cargar_dataset(ruta):
+def cargar_dataset (ruta):
     
         """ Carga un archivo CSV y devuelve un DataFrame.
         Lanza FileNotFoundError si el archivo no existe y ValueError si no es un CSV válido."""
    
-    if not os.path.isfile(ruta):
-        raise FileNotFoundError(f"No se encontró el archivo: {ruta}")
-    if not ruta.lower().endswith(".csv"):
-        raise ValueError(f"El archivo debe tener extensión .csv: {ruta}")
+        if not os.path.isfile(ruta):
+            raise FileNotFoundError(f"No se encontró el archivo: {ruta}")
+        if not ruta.lower().endswith(".csv"):
+            raise ValueError(f"El archivo debe tener extensión .csv: {ruta}")
 
-    try:
-        df = _leer_csv(ruta, "utf-8-sig")
-    except UnicodeDecodeError:
+        try:
+            df = _leer_csv(ruta, "utf-8-sig")
+        except UnicodeDecodeError:
         # Muchos CSV argentinos vienen codificados en latin-1.
-        df = _leer_csv(ruta, "latin-1")
+            df = _leer_csv(ruta, "latin-1")
 
-    if df.empty:
-        raise ValueError("El archivo no tiene datos.")
+        if df.empty:
+            raise ValueError("El archivo no tiene datos.")
 
-    logger.info(
+        logger.info(
         "Dataset cargado: %s (%d filas)", os.path.basename(ruta), len(df)
-    )
-    return df
+         )
+        return df
+
+
 
 #---------------------------------------------------------------------------
 # Validaciones

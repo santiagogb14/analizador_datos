@@ -1,0 +1,29 @@
+2026-11-22 23:28:23 | ERROR | Error inesperado: module 'analisis' has no attribute 'cargar_dataset'
+2026-11-22 23:28:36 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:28:38 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:28:39 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:28:40 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:28:42 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:28:47 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:28:57 | ERROR | Error inesperado: module 'analisis' has no attribute 'cargar_dataset'
+2026-11-22 23:29:19 | ERROR | Error inesperado: module 'analisis' has no attribute 'cargar_dataset'
+2026-11-22 23:30:00 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:30:01 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:30:02 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:30:02 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:30:03 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:30:03 | INFO | Resumen guardado: resumen.json
+2026-11-22 23:48:28 | ERROR | Error inesperado: module 'analisis' has no attribute 'cargar_dataset'
+2026-11-22 23:48:53 | ERROR | Primero cargá el dataset (opción 1)
+2026-11-22 23:49:05 | ERROR | Error inesperado: module 'analisis' has no attribute 'cargar_dataset'
+2026-11-22 23:50:23 | ERROR | Error inesperado: module 'analisis' has no attribute 'cargar_dataset'
+2026-11-22 23:55:14 | INFO | Resumen guardado: resumen.json
+2026-11-23 00:00:07 | INFO | Dataset cargado: dataset.csv (5400 filas)
+2026-11-23 00:01:40 | ERROR | Columna inexistente: 2
+2026-11-23 00:01:55 | INFO | Estadisticas calculadas para la columna: viajes_de_turistas_no_residentes
+2026-11-23 00:03:09 | INFO | Filtro aplicado: indice_tiempo = 20 (0 filas)
+2026-11-23 00:03:13 | ERROR | Opcion de menu invalida: 2010
+2026-11-23 00:03:40 | INFO | Filtro aplicado: medio_de_transporte = Aérea (1800 filas)
+2026-11-23 00:04:26 | INFO | Gráfico guardado: graficos/barras_pais_origen.png
+2026-11-23 00:06:01 | INFO | Limpieza: 0 filas vacias y 0 duplicadas eliminadas
+2026-11-23 00:10:43 | INFO | Resumen guardado: resumen.json

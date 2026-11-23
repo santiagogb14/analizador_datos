@@ -1,0 +1,23 @@
+{
+    "dataset": "dataset.csv",
+    "filas": 5400,
+    "columnas": [
+        "indice_tiempo",
+        "medio_de_transporte",
+        "pais_origen",
+        "viajes_de_turistas_no_residentes",
+        "observaciones"
+    ],
+    "estadisticas": {
+        "viajes_de_turistas_no_residentes": {
+            "cantidad": 5400,
+            "promedio": 18148.14,
+            "minimo": 0.0,
+            "maximo": 213862.0,
+            "mediana": 9184.0
+        }
+    },
+    "graficos_generados": [
+        "graficos/barras_pais_origen.png"
+    ]
+}

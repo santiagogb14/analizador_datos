@@ -16,7 +16,7 @@ ARCHIVO_POR_DEFECTO = "dataset.csv"
 ARCHIVO_LOG = "analisis.log"
 ARCHIVO_RESUMEN = "resumen.json"
 MAX_FILAS_MOSTRADAS = 20
-OPCION_SALIR = "6"
+OPCION_SALIR = "0"
 
 # Tipo de gráfico: (descripción, función)
 TIPOS_GRAFICO = {
@@ -112,27 +112,36 @@ def opcion_graficos(estado):
     """Opción 5: genera un gráfico y lo guarda como PNG."""
     df = estado["df"]
     print("\nTipos de gráfico:")
-    for clave, (descripcion, _, _) in TIPOS_GRAFICO.items():
+    for clave, (descripcion, _, _, _) in TIPOS_GRAFICO.items():
         print(f"  {clave}. {descripcion}")
     tipo = input("Elegí el tipo de gráfico: ").strip()
- 
+
     if tipo not in TIPOS_GRAFICO:
         raise ValueError(f"Tipo de gráfico inválido: {tipo}")
-    _, funcion, usa_numerica = TIPOS_GRAFICO[tipo]
- 
+    _, funcion, usa_numerica, suma_valores = TIPOS_GRAFICO[tipo]
+
     if usa_numerica:
         disponibles = analisis.columnas_numericas(df)
     else:
         disponibles = analisis.columnas_categoricas(df)
     columna = pedir_columna("Columna: ", disponibles)
- 
-    ruta = funcion(df, columna)
+
+    if suma_valores:
+        # Enter vacío = contar registros; con columna = sumar sus valores.
+        columna_valor = pedir_columna(
+            "Columna numérica a sumar (Enter para contar registros): ",
+            analisis.columnas_numericas(df),
+        )
+        ruta = funcion(df, columna, columna_valor or None)
+    else:
+        ruta = funcion(df, columna)
+
     resumen.agregar_grafico(estado["resumen"], ruta)
     print(f"Gráfico guardado en {ruta}")
  
  
 def opcion_salir(estado):
-    """Opción 6: guarda resumen.json y finaliza."""
+    """Opción 0: guarda resumen.json y finaliza."""
     try:
         resumen.guardar_resumen(estado["resumen"], ARCHIVO_RESUMEN)
         print(f"Resumen guardado en {ARCHIVO_RESUMEN}.")
@@ -156,23 +165,23 @@ def opcion_limpiar(estado):
   
   resumen.actualizar_filas(estado["resumen"],limpio)
   
-  print(f"Filas vacías eliminadas: {vacias}")
+  print(f"Filas vacías eliminadas: {vacías}")
   print(f"Filas duplicadas eliminadas:{duplicadas}")
   print(f"El dataset ahora tiene {len(limpio)} filas.")
 
-"""Top 10 de  una columna )valores mas altos o mas frecuentes)."""
+"""Top 10 de  una columna (valores mas altos o mas frecuentes)."""
 
 def opcion_top(estado):
 
-  df = estado["df"]
-  columna = pedir_columna("Columna: ",
-  list(df.columns))
-
+    df = estado["df"]
+    columna = pedir_columna("Columna: ", list(df.columns))
+    print(f"\nTop 10 de '{columna}':")
+    print(analisis.top_n(df, columna).to_string(index=False))
 """Ofrece guardar el resultado de un filtro en un nuevo CSV."""
 
 def ofrecer_exportar(resultado, columna, valor):
   respuesta = input ("¿Guardar el resultado en un CSV? (s/n): ")
-  if respuesta.strip().lower() ! = "s":
+  if respuesta.strip().lower()  != "s":
     return
     nombre = (
 
@@ -205,50 +214,42 @@ def opcion_agrupar(estado):
 # Texto del menú, función, ¿necesita el dataset cargado?
 
 ACCIONES = {
-    "1": ("Cargar dataset", opcion_cargar, False)
-    "2". ("Ver información general", opcion_info, True),
-    "3": (Estadísticas de una columna",
-opcion_estadisticas, True),
+    "1": ("Cargar dataset", opcion_cargar, False),
+    "2": ("Ver información general", opcion_info, True),
+    "3": ("Estadísticas de una columna", opcion_estadisticas, True),
     "4": ("Filtrar datos", opcion_filtrar, True),
     "5": ("Generar gráficos", opcion_graficos, True),
-    "6": ("Salir", opcion_salir, False),
-    "7": ("Top 10 de una columna", opcion_top, Ture),
-    "8": ("Agrupar (promedio o suma por categoría)",
-opcion_agrupar, True),
-    "9": ("Limpiar datos (vacíos y duplicados)",
-opcion_limpiar, True),
+    "6": ("Top 10 de una columna", opcion_top, True),
+    "7": ("Agrupar (promedio o suma por categoría)", opcion_agrupar, True),
+    "8": ("Limpiar datos (vacíos y duplicados)", opcion_limpiar, True),
+    "0": ("Salir", opcion_salir, False),
 }
 
 
 def mostrar_menu():
-    
-    """Muestra el menú, con las opciones"""
-
-    print("\n=== ANALIZADOR DE DATOS ===") 
+    """Imprime el menú de opciones."""
+    print("\n=== ANALIZADOR DE DATOS ===")
     for clave, (texto, _, _) in ACCIONES.items():
-        if clave == "7":
-            print("--- Mejoras opcionales ---")
         print(f"{clave}. {texto}")
 
+
 def ejecutar_opcion(opcion, estado):
-
-    """Ejecuta una opción del menu manejando los errores esperados"""
-
-    _, accion, requiere_dataset =ACCIONES [opcion]
+    """Ejecuta una opción del menú manejando los errores esperados."""
+    _, accion, requiere_dataset = ACCIONES[opcion]
     try:
         if requiere_dataset and estado["df"] is None:
             raise ValueError("Primero cargá el dataset (opción 1)")
-        accion (estado)
+        accion(estado)
     except (ValueError, OSError) as error:
-        print (f"Error: {error}")
-        logging.error ("%s", error)
-    except Exception as error: #Red de seguridad: el menú no se cierra.
-        print (f"Ocurrió un error inesperado: {error}")    
-        logging.error ("Error inesperado: %s",error)
-  
-def main ():
-    """muestra el menú en bucle hasta que el usuario elige la opción salir"""
+        print(f"Error: {error}")
+        logging.error("%s", error)
+    except Exception as error:  # Red de seguridad: el menú no se cierra.
+        print(f"Ocurrió un error inesperado: {error}")
+        logging.error("Error inesperado: %s", error)
 
+
+def main():
+    """Muestra el menú en un bucle hasta que el usuario elige Salir."""
     configurar_logs()
     estado = {"df": None, "resumen": resumen.resumen_vacio()}
 
